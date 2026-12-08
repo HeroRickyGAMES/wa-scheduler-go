@@ -360,6 +360,7 @@ func (a *App) startHTTP() *http.Server {
 	mux.HandleFunc("/qr", a.handleQR)
 	mux.HandleFunc("/schedules", a.handleSchedules)
 	mux.HandleFunc("/groups", a.handleGroups)
+	mux.HandleFunc("/contacts", a.handleContacts)
 	mux.HandleFunc("/reload", a.handleReload)
 	mux.HandleFunc("/send", a.handleSend)
 
@@ -456,6 +457,48 @@ func (a *App) handleGroups(w http.ResponseWriter, r *http.Request) {
 	out := make([]group, 0, len(groups))
 	for _, g := range groups {
 		out = append(out, group{JID: g.JID.String(), Name: g.GroupName.Name})
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (a *App) handleContacts(w http.ResponseWriter, r *http.Request) {
+	if !a.client.IsConnected() {
+		http.Error(w, "WhatsApp desconectado", http.StatusServiceUnavailable)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+
+	// Get all contacts from the store
+	contacts, err := a.client.Store.Contacts.GetAllContacts(ctx)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	type contact struct {
+		JID          string `json:"jid"`
+		Name         string `json:"name,omitempty"`
+		FirstName    string `json:"first_name,omitempty"`
+		PushName     string `json:"push_name,omitempty"`
+		BusinessName string `json:"business_name,omitempty"`
+	}
+	out := make([]contact, 0, len(contacts))
+	for jid, c := range contacts {
+		name := c.FullName
+		if name == "" {
+			name = c.PushName
+		}
+		if name == "" {
+			name = c.FirstName
+		}
+		out = append(out, contact{
+			JID:          jid.String(),
+			Name:         name,
+			FirstName:    c.FirstName,
+			PushName:     c.PushName,
+			BusinessName: c.BusinessName,
+		})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
