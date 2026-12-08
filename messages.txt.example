@@ -1,0 +1,20 @@
+# Exemplo de configuração de mensagens agendadas
+# Formato: bloco começa em '=== HH:MM [TIMEZONE]', lista TO:, MEDIA: opcional e texto após '---'.
+# Edite este arquivo, renomeie para messages.txt e reinicie o serviço (ou POST /reload) para aplicar.
+# Timezone opcional (padrão: America/Sao_Paulo)
+
+=== 12:00 America/Sao_Paulo
+TO: 120363387831659770@g.us, 120363409726197701@g.us
+# Adicione seus grupos JIDs aqui (um por linha ou separados por vírgula)
+MEDIA: media/sua-imagem.jpeg
+---
+Sua mensagem aqui...
+Pode ter múltiplas linhas.
+
+Link: https://seusite.com
+
+=== 13:00
+TO: 120363387831659770@g.us
+---
+Outra mensagem para outro horário.
+Sem mídia necessária.

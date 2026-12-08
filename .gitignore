@@ -1,0 +1,26 @@
+# Binários
+wa-scheduler-go
+
+# Dados sensíveis
+data/
+media/
+messages.txt
+*.db
+*.db-journal
+
+# Configuração local
+.env
+*.local.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
